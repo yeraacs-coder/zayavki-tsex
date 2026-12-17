@@ -79,6 +79,8 @@
   .pdftable th:first-child,.pdftable td:first-child{text-align:left}
   .pdftable th{background:#e6e6e6;font-size:14px}
   .pdftable td.tot{font-weight:700;background:#f2f2f2}
+
+.gc{display:block;font-size:10px;font-weight:400;line-height:1.25;color:#444;margin-top:2px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f1f1f">
@@ -1074,6 +1076,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   }
   var GORD = ['пюре','рис','гречка','макароны'];
   function gtxt(g){ if(!g) return ''; var a = GORD.filter(function(x){return g[x]}).map(function(x){return x+' '+fmt(g[x])}); return a.length ? ' ('+a.join(', ')+')' : ''; }
+  function gcell(it,p){ var g = it.pg && it.pg[p]; if(!g) return ''; var a = GORD.filter(function(x){return g[x]}).map(function(x){return x+' '+fmt(g[x])}); return a.length ? '<span class="gc">'+a.join('<br>')+'</span>' : ''; }
   function nm(d,k,p){ var it = d.items[k]; return it.name + (p ? gtxt(it.pg && it.pg[p]) : gtxt(it.g)); }
   function viewPack(d){
     return '<div class="pack">'+d.points.map(function(p){
@@ -1112,7 +1115,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     grouped(d, d.itemOrder).forEach(function(e){
       if(e.h){ h += '<tr class="secrow"><td colspan="'+(d.points.length+2)+'">'+esc(e.h)+'</td></tr>'; return; }
       var it = d.items[e.k];
-      h += '<tr><td>'+esc(nm(d,e.k))+'</td>'+d.points.map(function(p){var v=it.by[p];return v?'<td>'+fmt(v)+'</td>':'<td class="zero">—</td>'}).join('')+'<td class="total">'+fmt(it.total)+'</td></tr>';
+      h += '<tr><td>'+esc(nm(d,e.k))+'</td>'+d.points.map(function(p){var v=it.by[p];return v?'<td>'+fmt(v)+gcell(it,p)+'</td>':'<td class="zero">—</td>'}).join('')+'<td class="total">'+fmt(it.total)+'</td></tr>';
     });
     return h+'</tbody></table></div>';
   }
@@ -1229,7 +1232,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(isSemi(d)) return buildSemiTable(stage, d, meta);
     var pages=[], ents=grouped(d, d.itemOrder), idx=0;
     var head = '<thead><tr><th>Товар</th>'+d.points.map(function(p){return '<th>'+esc(p)+'</th>'}).join('')+'<th>ИТОГО</th></tr></thead>';
-    function tr(k){ var it=d.items[k]; return el('tr',null,'<td>'+esc(nm(d,k))+'</td>'+d.points.map(function(p){return '<td>'+(it.by[p]?fmt(it.by[p]):'')+'</td>'}).join('')+'<td class="tot">'+fmt(it.total)+'</td>'); }
+    function tr(k){ var it=d.items[k]; return el('tr',null,'<td>'+esc(nm(d,k))+'</td>'+d.points.map(function(p){return '<td>'+(it.by[p]?fmt(it.by[p])+gcell(it,p):'')+'</td>'}).join('')+'<td class="tot">'+fmt(it.total)+'</td>'); }
     function str(h){ return el('tr','secrow','<td colspan="'+(d.points.length+2)+'">'+esc(h)+'</td>'); }
     while(idx<ents.length){
       var pg = makePage(stage, d.name+' — таблица', meta, 1); pages.push(pg);
@@ -1253,7 +1256,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(sp.ready.length) blocks.push({
       head: '<thead><tr><th>Готовые манты</th>'+sp.readyPoints.map(function(p){return '<th>'+esc(p)+'</th>'}).join('')+'<th>ИТОГО</th></tr></thead>',
       ents: sp.ready.map(function(k){return {k:k}}), cols: sp.readyPoints.length+2,
-      tr: function(k){ var it=d.items[k]; return el('tr',null,'<td>'+esc(it.name)+'</td>'+sp.readyPoints.map(function(p){return '<td>'+(it.by[p]?fmt(it.by[p]):'')+'</td>'}).join('')+'<td class="tot">'+fmt(it.total)+'</td>'); }
+      tr: function(k){ var it=d.items[k]; return el('tr',null,'<td>'+esc(it.name)+'</td>'+sp.readyPoints.map(function(p){return '<td>'+(it.by[p]?fmt(it.by[p])+gcell(it,p):'')+'</td>'}).join('')+'<td class="tot">'+fmt(it.total)+'</td>'); }
     });
     if(sp.rest.length) blocks.push({
       head: '<thead><tr><th>Товар</th><th>ИТОГО</th><th style="width:20%"></th><th style="width:20%"></th></tr></thead>',
