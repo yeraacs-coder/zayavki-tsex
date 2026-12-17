@@ -638,6 +638,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(/^(микс|пирог\s+(микс|ассорти)|ассорти)$/.test(n)) return 'Ассорти';
     if(/^сел(ь(?!дер)|ед)/.test(n)) return 'Сельдь под шубой';
     if(/^манты/.test(n) && (/готов/.test(n) || (/лук/.test(n) && !/(тыкв|карт|жульен)/.test(n)) || (dept==='Кухня' && n==='манты'))) return 'Манты готовые';
+    if(/^беляш/.test(n)) return 'Беляши';
+    if(/^сос\S*/.test(n) && /(печ|жар)/.test(n)) return /печ/.test(n) ? 'Сосиска в тесте печёная' : 'Сосиска в тесте жареная';
     if(/^безе/.test(n)) return 'Безе';
     if(/^чак/.test(n)) return 'Чак-чак';
     if(/банан/.test(n) && !/^(корпус|торт|пирог)/.test(n) && dept!=='Выпечка') return 'Банановый треугольник';
@@ -756,6 +758,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var line = stripPrefix(raw);
       if(!line) return;
       line = line.replace(/([А-Яа-яЁёӘәІіҢңҒғҮүҰұҚқӨөҺһA-Za-z)])(\d)/g, '$1 $2').replace(/(\d)(шт|кг|уп|порц|печ|жар)/gi, '$1 $2'); // «Пигоди10», «Баурсаки1кг»
+      // Магазины-клиенты: строка-адрес «6 мкрн Болашак 14 магазин Жибек жолы …» = новая заявка этой точки
+      if(/(мкрн|магазин|подвал)/i.test(line) && /(жибек|бирлик|балапанов|алма\s*-?\s*маркет)/i.test(line)){
+        newBlock('Без отдела'); cur.point = canonPoint(line); cur.shop = true; return;
+      }
+      // «Обед 6 в ассортименте кроме супов»
+      var ob = line.match(/^обед\S*\s+(\d+)\s*(шт|порц\S*)?\b/i);
+      if(ob && cur){ cur.items.push({sec:'ОБЕДЫ', hint:cur.hint, name:'Обед с гарниром', qty:num(ob[1])}); return; }
       if(/заявка/i.test(line) && !/—\s*\d/.test(line)){
         var dn0 = deptName(line); newBlock(KNOWN_DEPT[dn0] ? dn0 : 'Без отдела'); cur.sub = /САЛАТ/i.test(line) ? 'салаты' : '';
         var rem = line.replace(/^.*заявка[\s:–—-]*/i,'').trim();
@@ -944,7 +953,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   function build(parsed){
     var depts = {}, order = [], warns = [], seen = {}, compot = [], info = '', lunchInfo = {};
+    var tmr = new Date(); tmr.setDate(tmr.getDate()+1); var TMR = ('0'+tmr.getDate()).slice(-2)+'.'+('0'+(tmr.getMonth()+1)).slice(-2);
     parsed.blocks.forEach(function(b){
+      if(!b.date) b.date = TMR; // без даты — заявка на завтра
       var point = b.point || 'Точка не указана';
       var pk = norm(point);
       if(!b.point) warns.push('В одной заявке («'+b.dept+'») не указана точка.');
@@ -954,6 +965,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if(!KNOWN_DEPT[b.dept]){ var cnt={}; b.items.forEach(function(it){ if(!(it.sec||it.hint) && AMB.test(norm(it.name))) return; var g=guessDept(it.name, it.sec||it.hint); cnt[g]=(cnt[g]||0)+1; }); maj = Object.keys(cnt).sort(function(a,c){return cnt[c]-cnt[a]})[0]||''; }
       b.items.forEach(function(it){
         var bd = KNOWN_DEPT[b.dept] ? b.dept : ((!(it.sec||it.hint) && AMB.test(norm(it.name)) && maj) ? maj : guessDept(it.name, it.sec || it.hint));
+        if(b.shop && /^пирож\S*\s+с\s+(карт|капуст)/i.test(it.name) && !/(печ|жар)/i.test(it.name)) it.name = /карт/i.test(it.name) ? 'Пирожок жареный с картошкой' : 'Пирожок жареный с капустой';
         it.name = stripPryanikPack(canonName(bd, it.name));
         if(bd==='Полуфабрикаты') it.name = pfSize(it.name);
         var dn = stationOf(bd, it.name, it.sec);
