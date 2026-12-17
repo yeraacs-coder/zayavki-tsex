@@ -990,11 +990,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
               var dd = depts[dn], key = norm(dish)+'|ОБЕДЫ · '+md.label, IT = dd.items[key], pp = dd.points.filter(function(z){return norm(z)===pk})[0];
               IT.g = IT.g || {}; IT.g[mm[2]] = (IT.g[mm[2]]||0) + x.qty;
               IT.pg = IT.pg || {}; IT.pg[pp] = IT.pg[pp] || {}; IT.pg[pp][mm[2]] = (IT.pg[pp][mm[2]]||0) + x.qty;
-              var GS = 'ГАРНИРЫ · '+md.label;
-              dd.secOrder[GS] = -49;
-              var gk = 'garn|'+md.label+'|'+mm[2];
-              if(!dd.items[gk]){ dd.items[gk] = {name: mm[2].charAt(0).toUpperCase()+mm[2].slice(1), by:{}, total:0, sec:GS, n:100000+['пюре','рис','гречка','макароны'].indexOf(mm[2])}; dd.itemOrder.push(gk); }
-              dd.items[gk].total += x.qty;
             }
           });
           lunchInfo[md.label] = 1;
