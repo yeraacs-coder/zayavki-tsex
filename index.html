@@ -1028,7 +1028,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     // П/ф: каждой точке, которая заказала полуфабрикаты, добавляем запас (решение 23.12)
     if(depts['Полуфабрикаты']){
       var dp = depts['Полуфабрикаты'], XS = 'ДОП. ЗАПАС НА ТОЧКУ (по 31.12)';
-      var EXTRA = [['Пельмени — запас (любые)', 3], ['Манты с картофелем / тыквой — запас (вперемешку)', 5]];
+      var EXTRA = [['Пельмени говяжьи (1 кг) — запас', 3], ['Манты с картофелем / тыквой (1 кг) — запас, вперемешку', 5]];
       var who = dp.points.filter(function(p){ return dp.itemOrder.some(function(k){ var it = dp.items[k]; return it.by[p] && (it.sec||'').indexOf('ГОТОВЫЕ МАНТЫ')!==0; }); });
       // запас — только для доставок по 31.12.2026 включительно
       var UNTIL = new Date(2026, 11, 31), nowY = new Date().getFullYear();
