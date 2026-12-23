@@ -1036,11 +1036,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var extraOn = dl.length ? dl.some(function(x){ return x <= UNTIL; }) : (new Date() <= UNTIL);
       if(who.length && extraOn){
         if(!dp.secOrder) dp.secOrder = {};
-        dp.secOrder[XS] = 900;
-        EXTRA.forEach(function(x){
-          var k = 'extra|'+x[0]; dp.items[k] = {name:x[0], by:{}, total:0, sec:XS, n:dp.itemOrder.length}; dp.itemOrder.push(k);
-          who.forEach(function(p){ dp.items[k].by[p] = x[1]; dp.items[k].total += x[1]; });
+        var addTo = function(name, p, q){
+          var k = norm(name);
+          if(!dp.items[k]){
+            var sc = secFor('Полуфабрикаты', name, '', 'Полуфабрикаты');
+            if(!(sc in dp.secOrder)){ var ci = (CATSEC['Полуфабрикаты']||[]).map(function(x){return x[1]}).indexOf(sc); dp.secOrder[sc] = ci>=0 ? ci : 500; }
+            dp.items[k] = {name:name, by:{}, total:0, sec:sc, n:dp.itemOrder.length}; dp.itemOrder.push(k);
+          }
+          dp.items[k].by[p] = (dp.items[k].by[p]||0) + q; dp.items[k].total += q;
+        };
+        var MK = 'Манты с говядиной и картофелем (1 кг)', MT = 'Манты с говядиной и тыквой (1 кг)';
+        who.forEach(function(p){
+          addTo('Пельмени говяжьи (1 кг)', p, 3);
+          var hasK = dp.items[norm(MK)] && dp.items[norm(MK)].by[p], hasT = dp.items[norm(MT)] && dp.items[norm(MT)].by[p];
+          if(hasK && !hasT) addTo(MK, p, 5);
+          else if(hasT && !hasK) addTo(MT, p, 5);
+          else { addTo(MK, p, 3); addTo(MT, p, 2); } // вперемешку
         });
+        info = (info ? info+' ' : '') + 'Полуфабрикаты: каждой точке добавлено +3 пельмени говяжьи 1 кг и +5 манты 1 кг (запас по 31.12).';
       }
     }
     order.sort(function(a,b){ var ia=DEPT_ORDER.indexOf(a), ib=DEPT_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
